@@ -66,7 +66,13 @@ public static class ReleaseTestButtons {
     }
     $legacyDir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ('Previous-' + $id))
     $previous = Join-Path $legacyDir.FullName 'Кабанезе для друга.exe'
-    $base = 'https://github.com/drewssche/senor-kabaneze/releases/download/v1.4.0/'
+    $releases = Invoke-RestMethod 'https://api.github.com/repos/drewssche/senor-kabaneze/releases?per_page=100' -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }
+    $previousVersion = $releases | Where-Object { !$_.draft -and !$_.prerelease -and $_.tag_name -match '^v[0-9]+\.[0-9]+\.[0-9]+$' } |
+        ForEach-Object { [version]$_.tag_name.Substring(1) } |
+        Where-Object { $_ -ge [version]'1.4.0' -and $_ -lt [version]$parts[0] } |
+        Sort-Object -Descending | Select-Object -First 1
+    if (!$previousVersion) { throw 'Previous public version could not be found' }
+    $base = "https://github.com/drewssche/senor-kabaneze/releases/download/v$previousVersion/"
     Invoke-WebRequest ($base + 'senor-kabaneze-windows.exe') -OutFile $previous -UseBasicParsing
     # Close the copy created by this test on the disposable runner.
     Get-Process | Where-Object { $_.Path -eq $actor.FullName } | Stop-Process -Force
@@ -75,7 +81,7 @@ public static class ReleaseTestButtons {
     $warm = Start-Process $previous -ArgumentList ('--kabaneze-update ' + $stamp) -PassThru
     if (!$signal.WaitOne(90000) -or !$warm.WaitForExit(10000) -or $warm.ExitCode -ne 0) { throw 'Previous scene failed' }
     $signal.Dispose()
-    $pastActor = (Get-ChildItem $cache -Recurse -Filter 'Сеньор Кабанезе.exe' | Where-Object { $_.Directory.Name -like '1.4.0-*' } | Select-Object -First 1)
+    $pastActor = (Get-ChildItem $cache -Recurse -Filter 'Сеньор Кабанезе.exe' | Where-Object { $_.Directory.Name -like "$previousVersion-*" } | Select-Object -First 1)
     Get-Process | Where-Object { $_.Path -eq $pastActor.FullName } | Stop-Process -Force
     $env:KABANEZE_PORTABLE = $previous
     Write-Host "Launching previous app and selecting Check for updates."
@@ -119,5 +125,5 @@ public static class ReleaseTestButtons {
     }
     if ((Get-FileHash $previous -Algorithm SHA256).Hash.ToLowerInvariant() -ne $parts[4]) { throw 'Previous EXE did not become the latest signed release' }
     if (!(Get-Process | Where-Object { $_.Path -eq $actor.FullName }) -or (Get-ChildItem $legacyDir -Force).Count -ne 1) { throw 'New companion did not take over the portable folder' }
-    Write-Host ('Actual tray update from 1.4.0 to ' + $parts[0] + ' verified, including live relaunch.')
+    Write-Host ('Actual tray update from ' + $previousVersion + ' to ' + $parts[0] + ' verified, including live relaunch.')
 }
