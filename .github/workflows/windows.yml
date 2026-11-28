@@ -1,0 +1,13 @@
+name: Проверка выпуска Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверить переносимый EXE и обновление
+        shell: powershell
+        run: ./.github/windows-smoke.ps1
