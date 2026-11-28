@@ -42,7 +42,7 @@ $env:KABANEZE_PORTABLE = $file
 & $harness $actor.FullName $parts[0] $file $record
 if ($LASTEXITCODE -ne 0) { throw 'Update verification failed' }
 if ((Get-ChildItem $directory -Force).Count -ne 1) { throw 'Update left sibling files' }
-Write-Host 'Signed anonymous feed, update prompt, EXE replacement and rendered relaunch passed.'
+Write-Host 'Anonymous signed release, rejection of tampered bytes and native settings sliders passed.'
 
 # Start the previous, publicly distributed desktop build and accept the real update dialog.
 if ([version]$parts[0] -gt [version]'1.4.0') {
@@ -61,6 +61,7 @@ if ([version]$parts[0] -gt [version]'1.4.0') {
     $pastActor = (Get-ChildItem $cache -Recurse -Filter 'Сеньор Кабанезе.exe' | Where-Object { $_.Directory.Name -like '1.4.0-*' } | Select-Object -First 1)
     Get-Process | Where-Object { $_.Path -eq $pastActor.FullName } | Stop-Process -Force
     $env:KABANEZE_PORTABLE = $previous
+    Write-Host "Launching previous app and selecting Check for updates."
     $before = Start-Process $pastActor.FullName -ArgumentList '--check-update-menu' -PassThru
     $root = [Windows.Automation.AutomationElement]::RootElement
     $windowName = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Обновление Кабанезе')
@@ -73,8 +74,32 @@ if ([version]$parts[0] -gt [version]'1.4.0') {
     if (!$dialog) { throw 'Real previous version did not offer an update' }
     $button = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants,$buttonName)
     if (!$button) { throw 'Update button is missing' }
+    Write-Host "Update button found in the result dialog."
     $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-    if (!$before.WaitForExit(110000)) { throw 'Old application did not finish handing off' }
+    for ($i=0; $i -lt 120 -and !$before.HasExited; $i++) {
+        Start-Sleep -Seconds 1
+        $visible=$root.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
+        foreach ($w in $visible) {
+            if ($w.Current.Name -eq 'Open File - Security Warning') {
+                $labels=$w.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name}
+                if (($labels -join ' ') -like '*Кабанезе для друга.exe*') {
+                    $runName = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Run')
+                    $allow=$w.FindFirst([Windows.Automation.TreeScope]::Descendants,$runName)
+                    if($allow){$allow.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();Write-Host 'Confirmed the named demo executable on this runner.'}
+                }
+            }
+        }
+        if($i % 20 -eq 0){Write-Host ('Visible windows: ' + (($visible | ForEach-Object {$_.Current.Name}) -join ', '))}
+    }
+    if (!$before.HasExited) {
+        $visible=$root.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
+        foreach($w in $visible) {
+            if($w.Current.Name -match 'Кабанезе|Warning|Screen') {
+                Write-Host (($w.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name}) -join ', ')
+            }
+        }
+        throw 'Old application did not finish handing off'
+    }
     if ((Get-FileHash $previous -Algorithm SHA256).Hash.ToLowerInvariant() -ne $parts[4]) { throw 'Previous EXE did not become the latest signed release' }
     if (!(Get-Process | Where-Object { $_.Path -eq $actor.FullName }) -or (Get-ChildItem $legacyDir -Force).Count -ne 1) { throw 'New companion did not take over the portable folder' }
     Write-Host ('Actual tray update from 1.4.0 to ' + $parts[0] + ' verified, including live relaunch.')

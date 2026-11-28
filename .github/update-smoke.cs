@@ -31,43 +31,21 @@ public static class KabanezeReleaseSmoke {
         data[32]^=1;
         if(parse.Invoke(null,new object[]{"0.0.0"+receipt.Substring(version.Length),key})!=null)throw new Exception("Changed version accepted");
 
-        // Use a separate user-interface process on a fresh runner. The release binaries are unmodified.
-        var updater=asm.GetType("ReleaseUpdates");
-        var menu=new ToolStripMenuItem();
-        var controller=Activator.CreateInstance(updater,Hidden,null,new object[]{menu,new Version(0,0,0),(Func<Task>)(()=>Task.FromResult(0))},null);
-        var frame=new DispatcherFrame();
-        bool prompted=false;
-        var timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(120)};
-        timer.Tick+=(s,e)=>{
-            var prompt=Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Text=="Обновление Кабанезе");
-            if(prompt==null)return;
-            var buttons=prompt.Controls.OfType<Button>().ToArray();
-            if(!buttons.Any(b=>b.Text=="Обновить"))throw new Exception("Update action missing in result window");
-            prompted=true;buttons.Single(b=>b.Text=="Позже").PerformClick();
-            timer.Stop();frame.Continue=false;
-        };
-        // Check reads the key alongside the entry assembly. Use the packaged runtime as the test process base.
-        string testKey=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"release-key.txt");
-        bool copied=!File.Exists(testKey);if(copied)File.Copy(key,testKey);
-        try {
-            timer.Start();
-            Dispatcher.CurrentDispatcher.BeginInvoke(new Action(()=>menu.PerformClick()));
-            Dispatcher.PushFrame(frame);
-            if(!prompted)throw new Exception("Missing version prompt");
-        } finally {timer.Stop();((IDisposable)controller).Dispose();if(copied)File.Delete(testKey);}
-        var appType=Type.GetType("System.Windows.Application, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",true);
-        Activator.CreateInstance(appType);
-        var companion=asm.GetType("Companion");
-        using(var mutex=new Mutex(false,@"Local\SirKabanyeze.Desktop")){
-            companion.GetField("instance",Hidden).SetValue(null,mutex);
-            if(!(bool)companion.GetMethod("AcquireInstance",Hidden).Invoke(null,null))throw new Exception("Single-instance gate busy");
-            var same=Activator.CreateInstance(updater,Hidden,null,new object[]{new ToolStripMenuItem(),new Version(version),(Func<Task>)(()=>Task.FromResult(0))},null);
-            var run=(Task)updater.GetMethod("Replace",Hidden).Invoke(same,new object[]{data,"https://github.com/drewssche/senor-kabaneze/releases/",new Version(version)});
-            var wait=new DispatcherFrame();
-            run.ContinueWith(t=>wait.Dispatcher.BeginInvoke(new Action(()=>wait.Continue=false)));
-            if(!run.IsCompleted)Dispatcher.PushFrame(wait);
-            run.GetAwaiter().GetResult();
-            ((IDisposable)same).Dispose();
+        var settings=asm.GetType("PetSettings");
+        string keySeen=null;int valueSeen=-1;
+        var changed=(Action<string,int>)((name,v)=>{keySeen=name;valueSeen=v;});
+        using(var form=(Form)Activator.CreateInstance(settings,Hidden,null,new object[]{changed},null)) {
+            settings.GetMethod("Display",Hidden).Invoke(form,new object[]{67,100,480});
+            var sliders=form.Controls.OfType<TrackBar>().ToArray();
+            var volume=sliders.Single(x=>x.AccessibleName=="Громкость");
+            var size=sliders.Single(x=>x.AccessibleName=="Размер Кабанезе");
+            if(volume.Value!=67 || size.Value!=100)throw new Exception("Incorrect displayed preferences");
+            size.Value=size.Maximum;
+            typeof(TrackBar).GetMethod("OnScroll",Hidden).Invoke(size,new object[]{EventArgs.Empty});
+            if(keySeen!="size" || valueSeen!=0)throw new Exception("Full-screen scale missing");
+            volume.Value=12;
+            typeof(TrackBar).GetMethod("OnScroll",Hidden).Invoke(volume,new object[]{EventArgs.Empty});
+            if(keySeen!="volume" || valueSeen!=12)throw new Exception("Volume callback missing");
         }
     }
 }
