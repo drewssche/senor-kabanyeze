@@ -11,6 +11,8 @@ public static class KabanezeReleaseSmoke {
     const BindingFlags Hidden = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
     [STAThread] public static void Main(string[] args){Run(args[0],args[1],args[2],File.ReadAllText(args[3]));}
     public static void Run(string actor,string version,string portable,string receipt) {
+        // The desktop entry point runs within WPF's dispatcher. Use the same synchronization context.
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         string dir=Path.GetDirectoryName(actor);
         AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
             string dependency=Path.Combine(dir,new AssemblyName(e.Name).Name+".dll");
