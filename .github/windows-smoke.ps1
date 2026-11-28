@@ -47,6 +47,23 @@ Write-Host 'Anonymous signed release, rejection of tampered bytes and native set
 # Start the previous, publicly distributed desktop build and accept the real update dialog.
 if ([version]$parts[0] -gt [version]'1.4.0') {
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ReleaseTestButtons {
+    [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wp, IntPtr lp);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+}
+'@
+    function Press-TestButton($button,$parent) {
+        $invoke=$null
+        if($button.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)) { $invoke.Invoke();return }
+        $handle=[IntPtr]$button.Current.NativeWindowHandle
+        if($handle -ne [IntPtr]::Zero -and [ReleaseTestButtons]::PostMessage($handle,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)){return}
+        [void][ReleaseTestButtons]::SetForegroundWindow([IntPtr]$parent.Current.NativeWindowHandle)
+        $button.SetFocus()
+        [System.Windows.Forms.SendKeys]::SendWait(' ')
+    }
     $legacyDir = New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ('Previous-' + $id))
     $previous = Join-Path $legacyDir.FullName 'Кабанезе для друга.exe'
     $base = 'https://github.com/drewssche/senor-kabaneze/releases/download/v1.4.0/'
@@ -75,7 +92,7 @@ if ([version]$parts[0] -gt [version]'1.4.0') {
     $button = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants,$buttonName)
     if (!$button) { throw 'Update button is missing' }
     Write-Host "Update button found in the result dialog."
-    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Press-TestButton $button $dialog
     for ($i=0; $i -lt 120 -and !$before.HasExited; $i++) {
         Start-Sleep -Seconds 1
         $visible=$root.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
@@ -85,7 +102,7 @@ if ([version]$parts[0] -gt [version]'1.4.0') {
                 if (($labels -join ' ') -like '*Кабанезе для друга.exe*') {
                     $runName = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Run')
                     $allow=$w.FindFirst([Windows.Automation.TreeScope]::Descendants,$runName)
-                    if($allow){$allow.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();Write-Host 'Confirmed the named demo executable on this runner.'}
+                    if($allow){Press-TestButton $allow $w;Write-Host 'Confirmed the named demo executable on this runner.'}
                 }
             }
         }
