@@ -13,9 +13,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: powershell
         run: ./.github/windows-smoke.ps1
-      - name: Снимок меню проверенной сборки
+      - name: Снять окно Проводника для инструкции
+        shell: powershell
+        continue-on-error: true
+        run: ./.github/explorer-shot.ps1
+      - name: Снимки проверенной сборки
         uses: actions/upload-artifact@v4
         with:
           name: windows-menu
-          path: ${{ runner.temp }}/kabaneze-menu.png
+          path: |
+            ${{ runner.temp }}/kabaneze-menu.png
+            ${{ runner.temp }}/explorer-shot.png
           retention-days: 3
