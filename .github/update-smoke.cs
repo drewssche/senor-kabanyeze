@@ -95,7 +95,7 @@ public static class KabanezeReleaseSmoke {
                     shot.Save(Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP"), "kabaneze-menu.png"), System.Drawing.Imaging.ImageFormat.Png);
                 }
                 menu.Close();
-            } finally { tray.Dispose(); actorWindow.Close(); }
+            } finally { actorWindow.Close(); }
         } finally { window.Close(); web.Dispose(); }
     }
 }
