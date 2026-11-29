@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
+using System.Diagnostics;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,21 +33,69 @@ public static class KabanezeReleaseSmoke {
         data[32]^=1;
         if(parse.Invoke(null,new object[]{"0.0.0"+receipt.Substring(version.Length),key})!=null)throw new Exception("Changed version accepted");
 
-        var settings=asm.GetType("PetSettings");
-        string keySeen=null;int valueSeen=-1;
-        var changed=(Action<string,int>)((name,v)=>{keySeen=name;valueSeen=v;});
-        using(var form=(Form)Activator.CreateInstance(settings,Hidden,null,new object[]{changed},null)) {
-            settings.GetMethod("Display",Hidden).Invoke(form,new object[]{67,100,480});
-            var sliders=form.Controls.OfType<TrackBar>().ToArray();
-            var volume=sliders.Single(x=>x.AccessibleName=="Громкость");
-            var size=sliders.Single(x=>x.AccessibleName=="Размер Кабанезе");
-            if(volume.Value!=67 || size.Value!=100)throw new Exception("Incorrect displayed preferences");
-            size.Value=size.Maximum;
-            typeof(TrackBar).GetMethod("OnScroll",Hidden).Invoke(size,new object[]{EventArgs.Empty});
-            if(keySeen!="size" || valueSeen!=0)throw new Exception("Full-screen scale missing");
-            volume.Value=12;
-            typeof(TrackBar).GetMethod("OnScroll",Hidden).Invoke(volume,new object[]{EventArgs.Empty});
-            if(keySeen!="volume" || valueSeen!=12)throw new Exception("Volume callback missing");
+        Exception failure = null;
+        Dispatcher.CurrentDispatcher.BeginInvoke(new Action(async delegate {
+            try { await CheckSettings(asm, dir); }
+            catch (Exception e) { failure = e; }
+            finally { Dispatcher.CurrentDispatcher.BeginInvokeShutdown(DispatcherPriority.Background); }
+        }));
+        Dispatcher.Run();
+        if (failure != null) throw new Exception("Settings check failed", failure);
+    }
+
+    static async Task Until(CoreWebView2 view, string expression) {
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(35)) {
+            if (await view.ExecuteScriptAsync(expression) == "true") return;
+            await Task.Delay(100);
         }
+        throw new TimeoutException("Settings check timed out while waiting for " + expression);
+    }
+
+    static async Task CheckSettings(Assembly asm, string dir) {
+        CoreWebView2Environment.SetLoaderDllFolderPath(dir);
+        string profile = Path.Combine(Path.GetTempPath(), "KabanezeSettings-" + Guid.NewGuid().ToString("N"));
+        var env = await CoreWebView2Environment.CreateAsync(null, profile);
+        var web = new WebView2();
+        var window = new System.Windows.Window { Content = web, Width = 280, Height = 180 };
+        window.Show();
+        try {
+            await web.EnsureCoreWebView2Async(env);
+            var main = web.CoreWebView2;
+            main.NavigateToString("<script>window.received=[]; window.petHerald={command:m=>received.push(m),dismissSettings:()=>{}}</script>");
+            await Until(main, "!!window.petHerald");
+            var type = asm.GetType("PetHerald", true);
+            var panel = Activator.CreateInstance(type, Hidden, null, new object[]{main, env, Path.Combine(dir,"Pet"), "settings.kabaneze.test"}, null);
+            try {
+                type.GetMethod("Show", Hidden).Invoke(panel, new object[]{true});
+                var controls = (WebView2)type.GetField("controls", Hidden).GetValue(panel);
+                await Until(main, "received.some(m=>m.action==='state')");
+                var ui = controls.CoreWebView2;
+                await Until(ui, "document.querySelector('#herald-tab').getAttribute('aria-selected') === 'true'");
+                await ui.ExecuteScriptAsync("document.querySelector('#general-tab').click()");
+                const string state = "heraldState:{\"general\":{\"volume\":67,\"size\":100,\"maximum\":480},\"enabled\":false,\"labels\":[],\"selected\":[]}";
+                type.GetMethod("Handle", Hidden).Invoke(panel, new object[]{state});
+                await Until(ui, "document.querySelector('#volume').value==='67' && document.querySelector('#size').max==='480' && !document.querySelector('#size').disabled");
+                await ui.ExecuteScriptAsync("for(const [id,v] of [['size',480],['volume',12]]){const s=document.getElementById(id);s.value=v;s.dispatchEvent(new Event('input'))}");
+                await Until(main, "received.some(m=>m.key==='size'&&m.value===0) && received.some(m=>m.key==='volume'&&m.value===12)");
+            } finally { type.GetMethod("Close", Hidden).Invoke(panel, null); }
+            // Use the release's actual notification menu for the Windows installation guide.
+            var companion = asm.GetType("Companion", true);
+            var actorWindow = (System.Windows.Window)Activator.CreateInstance(companion, true);
+            var tray = (NotifyIcon)companion.GetField("tray", Hidden).GetValue(actorWindow);
+            try {
+                var menu = tray.ContextMenuStrip;
+                ((ToolStripItem)companion.GetField("connectBitrix",Hidden).GetValue(actorWindow)).Available = true;
+                ((ToolStripItem)companion.GetField("preferences",Hidden).GetValue(actorWindow)).Enabled = true;
+                ((ToolStripMenuItem)companion.GetField("music",Hidden).GetValue(actorWindow)).Checked = true;
+                menu.Show(new System.Drawing.Point(80,80));
+                menu.Update();
+                using(var shot = new System.Drawing.Bitmap(menu.Width, menu.Height)) {
+                    menu.DrawToBitmap(shot, menu.ClientRectangle);
+                    shot.Save(Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP"), "kabaneze-menu.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+                menu.Close();
+            } finally { tray.Dispose(); actorWindow.Close(); }
+        } finally { window.Close(); web.Dispose(); }
     }
 }

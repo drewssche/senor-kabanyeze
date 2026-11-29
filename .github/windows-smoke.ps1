@@ -36,13 +36,16 @@ $record = Join-Path $scratch.FullName 'receipt.txt'
 [IO.File]::WriteAllText($record,$receipt.Trim())
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $windowsBase = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll'
-& $compiler /nologo /target:exe /platform:x64 "/out:$harness" /r:System.Windows.Forms.dll "/r:$windowsBase" (Join-Path $PSScriptRoot 'update-smoke.cs')
+$wpf = Split-Path -Parent $windowsBase
+$refs = @('PresentationCore','PresentationFramework') | ForEach-Object { '/r:' + (Join-Path $wpf ($_ + '.dll')) }
+$webRefs = @('Microsoft.Web.WebView2.Core','Microsoft.Web.WebView2.Wpf') | ForEach-Object { '/r:' + (Join-Path $actor.DirectoryName ($_ + '.dll')) }
+& $compiler @refs @webRefs /r:System.Drawing.dll /r:System.Xaml.dll /nologo /target:exe /platform:x64 "/out:$harness" /r:System.Windows.Forms.dll "/r:$windowsBase" (Join-Path $PSScriptRoot 'update-smoke.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Harness compilation failed' }
 $env:KABANEZE_PORTABLE = $file
 & $harness $actor.FullName $parts[0] $file $record
 if ($LASTEXITCODE -ne 0) { throw 'Update verification failed' }
 if ((Get-ChildItem $directory -Force).Count -ne 1) { throw 'Update left sibling files' }
-Write-Host 'Anonymous signed release, rejection of tampered bytes and native settings sliders passed.'
+Write-Host 'Anonymous signed release, rejection of tampered bytes and the Bitrix shortcut and both WebView2 settings sliders passed.'
 
 # Start the previous, publicly distributed desktop build and accept the real update dialog.
 if ([version]$parts[0] -gt [version]'1.4.0') {

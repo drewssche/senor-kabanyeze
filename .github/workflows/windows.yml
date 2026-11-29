@@ -13,3 +13,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: powershell
         run: ./.github/windows-smoke.ps1
+      - name: Снимок меню проверенной сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-menu
+          path: ${{ runner.temp }}/kabaneze-menu.png
+          retention-days: 3
