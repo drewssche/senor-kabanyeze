@@ -23,22 +23,41 @@
 
 1. По полному пути к DMG проверьте размер командой `stat -f %z "$dmg"` и хеш командой `shasum -a 256 "$dmg"`.
 2. Создайте отдельную временную точку подключения и выполните `hdiutil attach -readonly -nobrowse -mountpoint "$mount_dir" "$dmg"`. В образе находится **Сеньор Кабаньезе.app**. По его `Contents/Info.plist` сверьте `CFBundleIdentifier` с `local.sirkabanyeze.desktop` и `CFBundleShortVersionString` с версией выпуска. Проверьте целостность командой `codesign --verify --deep --strict "$source_app"`.
-3. Выберите доступную для записи папку «Программы» (`/Applications` или `~/Applications`). Скопируйте приложение через `ditto --rsrc --extattr --qtn "$source_app" "$staged_app"` во временную папку рядом с местом установки. Проверьте копию той же командой `codesign` и переместите её на свободное место с именем **Сеньор Кабаньезе.app**. Отсоедините образ через `hdiutil detach "$mount_dir"`, в том числе при ошибке копирования.
-4. Вызовите `/usr/bin/open "$installed_app"` по полному пути установленной копии. Дайте модели загрузиться. macOS может выдать PID и вернуть ноль из `open`, пока на экране висит «Файл не был открыт». Команда ниже проверяет две вещи в пользовательском сеансе — приложение завершило запуск и у этого же процесса есть видимая панель Кабаньезе. Команда использует встроенные инструменты macOS.
+3. Выберите папку «Программы» (`/Applications` или `~/Applications`), куда у сотрудника есть доступ на запись. Для новой установки проверьте, что имя **Сеньор Кабаньезе.app** свободно. Скопируйте приложение прямо из образа через Finder. Его штатную команду можно вызвать из терминала.
 
    ```sh
-   /usr/bin/osascript -l JavaScript - 8 <<'JXA'
+   /usr/bin/osascript - "$source_app" "$apps_dir" <<'APPLESCRIPT'
+   on run argv
+     set sourceApp to (POSIX file (item 1 of argv)) as alias
+     set destinationFolder to (POSIX file (item 2 of argv)) as alias
+     tell application "Finder" to duplicate sourceApp to destinationFolder
+   end run
+   APPLESCRIPT
+   ```
+
+   Если доступ к управлению Finder закрыт, сотрудник может перетащить приложение из образа в «Программы». Сверьте подпись и метку интернет-загрузки установленной копии. Задайте `installed_app="$apps_dir/Сеньор Кабаньезе.app"` и отключите образ через `hdiutil detach "$mount_dir"`.
+
+4. Вызовите `/usr/bin/open "$installed_app"`. Следующая проверка ждёт, пока процесс запустится из выбранной папки и покажет своё окно. При блокировке macOS может выделить PID ещё до подтверждения владельца.
+
+   ```sh
+   /usr/bin/osascript -l JavaScript - 8 "$installed_app/Contents/MacOS/SenorKabanyeze" <<'JXA'
    function run(args) {
      ObjC.import('AppKit');
      ObjC.import('CoreGraphics');
      const options = $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
      const panelLevel = Number($.NSFloatingWindowLevel);
+     const shell = Application.currentApplication();
+     shell.includeStandardAdditions = true;
      function petVisible() {
        const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier('local.sirkabanyeze.desktop');
        const windows = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(options, 0)));
        for (let i = 0; i < apps.count; i++) {
          const app = apps.objectAtIndex(i);
-         if (app.isFinishedLaunching && windows.some(w => w.kCGWindowOwnerPID === app.processIdentifier && w.kCGWindowLayer === panelLevel)) return true;
+         const pid = Number(app.processIdentifier);
+         if (!app.isFinishedLaunching || !windows.some(w => w.kCGWindowOwnerPID === pid && w.kCGWindowLayer === panelLevel)) continue;
+         try {
+           if (shell.doShellScript('/bin/ps -p ' + pid + ' -o comm=').trim() === args[1]) return true;
+         } catch {}
        }
        return false;
      }
@@ -49,6 +68,8 @@
    }
    JXA
    ```
+
+   Если процесс запущен из `/AppTranslocation/`, завершите его и повторите перенос через Finder. Подключайте «Тихий вестник» после проверки полного пути. [Размещение загруженного приложения в macOS](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)
 
 5. Если окно пока не видно, повторите проверку через несколько секунд. Если агенту недоступен рабочий стол, спросите владельца, виден ли персонаж. При сообщении **«Файл не был открыт»** скажите, что копия установлена и macOS ждёт разрешения на первый запуск. Командой `/usr/bin/open 'x-apple.systempreferences:com.apple.preference.security?General'` откройте владельцу раздел «Конфиденциальность и безопасность». Владелец нажимает «Готово» в предупреждении, затем **«Все равно открыть»** рядом с именем Кабаньезе и подтверждает действие. Дождитесь его, при необходимости повторите обычный запуск и проверьте окно. Если кнопка недоступна из-за правил организации, сообщите об этом владельцу. [Справка Apple](https://support.apple.com/ru-ru/102445)
 
