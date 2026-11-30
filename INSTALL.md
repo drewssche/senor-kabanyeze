@@ -27,19 +27,26 @@
 4. Вызовите `/usr/bin/open "$installed_app"` по полному пути установленной копии. Дайте модели загрузиться. macOS может выдать PID и вернуть ноль из `open`, пока на экране висит «Файл не был открыт». Команда ниже проверяет две вещи в пользовательском сеансе — приложение завершило запуск и у этого же процесса есть видимая панель Кабаньезе. Команда использует встроенные инструменты macOS.
 
    ```sh
-   /usr/bin/osascript -l JavaScript <<'JXA'
-   ObjC.import('AppKit');
-   ObjC.import('CoreGraphics');
-   const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier('local.sirkabanyeze.desktop');
-   const options = $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
-   const windows = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(options, 0)));
-   const panelLevel = Number($.NSFloatingWindowLevel);
-   let visible = false;
-   for (let i = 0; i < apps.count; i++) {
-     const app = apps.objectAtIndex(i);
-     if (app.isFinishedLaunching && windows.some(w => w.kCGWindowOwnerPID === app.processIdentifier && w.kCGWindowLayer === panelLevel)) visible = true;
+   /usr/bin/osascript -l JavaScript - 8 <<'JXA'
+   function run(args) {
+     ObjC.import('AppKit');
+     ObjC.import('CoreGraphics');
+     const options = $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
+     const panelLevel = Number($.NSFloatingWindowLevel);
+     function petVisible() {
+       const apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier('local.sirkabanyeze.desktop');
+       const windows = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(options, 0)));
+       for (let i = 0; i < apps.count; i++) {
+         const app = apps.objectAtIndex(i);
+         if (app.isFinishedLaunching && windows.some(w => w.kCGWindowOwnerPID === app.processIdentifier && w.kCGWindowLayer === panelLevel)) return true;
+       }
+       return false;
+     }
+     const deadline = Date.now() + Number(args[0]) * 1000;
+     let visible = petVisible();
+     while (!visible && Date.now() < deadline) { delay(2); visible = petVisible(); }
+     return visible ? 'Окно Кабаньезе появилось' : 'Окно пока не видно';
    }
-   visible ? 'Окно Кабаньезе появилось' : 'Окно пока не видно';
    JXA
    ```
 
@@ -51,4 +58,4 @@
 2. Используйте постоянную папку, выбранную владельцем. По умолчанию подойдёт `Join-Path $env:LOCALAPPDATA 'Programs\SenorKabanyeze'`. Скопируйте проверенный EXE по свободному пути через `Copy-Item -LiteralPath $file -Destination $target`. Сверьте хеш копии и сохраните её отметку интернет-загрузки.
 3. Вызовите `Start-Process -FilePath $target` в пользовательском сеансе. Подтверждение SmartScreen, если оно появится, выполняет владелец. Первый процесс распаковывает модель и передаёт управление Кабаньезе. Проверьте появление самого настольного приложения. Если система сообщит об отсутствии WebView2, укажите владельцу среду выполнения для его компьютера. [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
 
-В конце сообщите версию и расположение файла. Если виден Кабаньезе или его меню, подтвердите запуск. Если агент только передал файл, укажите оставшийся шаг — например, «Откройте senor-kabanyeze-windows.exe в папке сеанса». Если компьютер применяет корпоративное ограничение, передайте сотруднику текст системного сообщения.
+Пока владелец подтверждает открытие в системном диалоге, продолжайте проверять окно в терминале. На Mac после открытия нужного раздела настроек повторите команду выше с аргументом ожидания 180 секунд вместо 8. На Windows проверяйте окно настольного процесса после распаковки с интервалом в две секунды до трёх минут. Когда появится окно, сами сообщите версию и расположение файла. При истечении времени сообщите, что запуск ещё ожидает подтверждения. Если агент только передал файл, укажите оставшийся шаг — например, «Откройте senor-kabanyeze-windows.exe в папке сеанса». Если компьютер применяет корпоративное ограничение, передайте сотруднику текст системного сообщения.
