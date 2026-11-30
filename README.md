@@ -4,7 +4,18 @@
 
 Кабаньезе дремлет поверх окон, пока вы на созвоне. Подхватите его за пузо и отпустите низко — он встанет на копытца. Отпустите с высоты — плюхнется в грязь. Первый щелчок по шляпе отправит сеньора грести за пенне, второй — ловить волну на сёрфе.
 
-**[Скачать для Mac](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-macos.dmg)** · **[Скачать для Windows](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-windows.exe)**
+## Установить через Битрикс24 Коворк/Код
+
+Откройте сеанс в настольном Битрикс24 Коворк/Код, скопируйте запрос и отправьте его агенту. Если агенту доступна только папка сеанса, он сохранит в неё файл для вашего компьютера.
+
+```text
+Установи последний стабильный выпуск Сеньора Кабаньезе на мой компьютер.
+Инструкция проекта — https://raw.githubusercontent.com/drewssche/senor-kabanyeze/main/INSTALL.md
+Подбери файл для моей системы, сверь контрольную сумму и проверь запуск.
+Если можешь работать только с папкой сеанса, сохрани в неё проверенный файл и скажи, что мне открыть.
+```
+
+[Инструкция для ИИ-помощника](INSTALL.md) · [Установить вручную](#manual-install)
 
 ## Демо
 
@@ -38,6 +49,12 @@ https://github.com/user-attachments/assets/d00147c0-78cf-464d-aeef-0b1f458ad2ba
 
 Наведите указатель на пункт меню. Кабаньезе отзовётся на музыку кивком, а на «Подключить Битрикс24…» приподнимет ухо.
 
+<a id="manual-install"></a>
+<details>
+<summary>Установить вручную на Mac или Windows</summary>
+
+**[Скачать для Mac](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-macos.dmg)** · **[Скачать для Windows](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-windows.exe)**
+
 ### Mac
 
 Откройте DMG, перетащите Кабаньезе на папку **Applications** и запустите из «Программ». Мордочка появится в верхней строке меню. Подходят Mac с Apple Silicon и Intel, начиная с macOS 14.
@@ -49,6 +66,8 @@ https://github.com/user-attachments/assets/d00147c0-78cf-464d-aeef-0b1f458ad2ba
 Сохраните EXE в удобную папку и запустите двойным щелчком. При первом открытии Кабаньезе подготовит модель в кэше вашего профиля. Меню открывается правой кнопкой по мордочке у часов. Если значок скрыт, нажмите стрелку в трее. Нужны Windows 10/11 x64 и [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ![Слева один EXE в Проводнике, справа меню Кабаньезе и его значок в области уведомлений](media/windows.webp)
+
+</details>
 
 В меню значка можно открыть **Настройки → Общие**, изменить громкость и размер, проверить обновления или завершить прогулку. Обновления приходят с GitHub. Учётная запись для скачивания и обновления не нужна.
 
