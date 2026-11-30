@@ -21,7 +21,7 @@
 
 Полторы минуты с Кабаньезе на рабочем столе. В конце Борис пишет в чат «Кухня», и сеньор передаёт сообщение рядом с мордой.
 
-https://github.com/user-attachments/assets/d00147c0-78cf-464d-aeef-0b1f458ad2ba
+https://github.com/user-attachments/assets/25e7ef7e-6a96-4298-b4e7-19a586690254
 
 ## Тихий вестник
 
