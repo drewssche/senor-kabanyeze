@@ -1,5 +1,8 @@
 # Сеньор Кабаньезе
 
+<a href="https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-macos.dmg"><img src="media/download-mac.svg" width="180" height="40" alt="Скачать для Mac"></a>
+<a href="https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-windows.exe"><img src="media/download-windows.svg" width="214" height="40" alt="Скачать для Windows"></a>
+
 <img align="right" width="148" src="media/cover.webp" alt="Кабаньезе в шляпе с пером">
 
 Тот самый свин из мема «Болоньезе для Кабаньезе» — теперь на вашем рабочем столе. Сеньор сидит там, куда вы его посадили, и дремлет поверх окон, пока вы на созвоне.
@@ -37,7 +40,7 @@ https://raw.githubusercontent.com/drewssche/senor-kabanyeze/main/INSTALL.md
 
 ### Mac
 
-Скачайте образ, перетащите Кабаньезе в папку **Applications** и откройте из «Программ». Поддерживаются Apple Silicon и Intel с macOS 14 и новее. [Скачать DMG](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-macos.dmg)
+Откройте скачанный образ, перетащите Кабаньезе в папку **Applications** и откройте из «Программ». Поддерживаются Apple Silicon и Intel с macOS 14 и новее.
 
 <img src="media/mac.webp" width="420" alt="В окне DMG значок Кабаньезе слева, папка Applications справа">
 
@@ -47,7 +50,7 @@ https://raw.githubusercontent.com/drewssche/senor-kabanyeze/main/INSTALL.md
 
 ### Windows
 
-Сохраните EXE в удобную папку и откройте двойным щелчком. При первом запуске он распакует модель в кэш вашего профиля. Поддерживаются Windows 10 и 11 x64 с Microsoft Edge WebView2. Издатель пробной сборки пока не подтверждён. [Скачать EXE](https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-windows.exe) · [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
+Сохраните EXE в удобную папку и откройте двойным щелчком. При первом запуске он распакует модель в кэш вашего профиля. Поддерживаются Windows 10 и 11 x64 с Microsoft Edge WebView2. Издатель пробной сборки пока не подтверждён. [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
 
 <img src="media/windows.webp" width="420" alt="Файл Кабаньезе в Проводнике Windows">
 
@@ -70,7 +73,7 @@ https://github.com/user-attachments/assets/0111edbe-51d7-4531-b4b9-d3e703d9029a
 
 </details>
 
-**Дважды щёлкните по пузу.** Сеньор встанет на задние копытца и закрутит животом. Внизу каждого круга он чуть присядет, а голову покачает в такт. В длинном танце он переносит вес с копытца на копытце и делает полный оборот за шестнадцать коротких шагов. В настройках на вкладке **Анимации** можно отдельно посмотреть **Оборот на копытцах**. Щёлкните дважды ещё раз — он плавно встанет на все четыре и посмотрит на вас, пока пузо сделает последнее покачивание.
+**Дважды щёлкните по пузу.** Кабаньезе поднимет передние копытца и качнётся с боку на бок. В нижней точке круга он присядет и подаст пузо вперёд. В длинном танце сеньор поворачивается вокруг себя. Через оборот он делает три быстрых шажка и на миг замирает на обоих копытцах. Посмотреть оборот отдельно можно в **Настройки → Анимации → Оборот на копытцах**. Щёлкните дважды ещё раз, и сеньор встанет на все четыре и посмотрит на вас. Пузо качнётся напоследок, следом дрогнет перо.
 
 В **Настройки → Анимации → Фонотека** можно послушать восемь встроенных припевов или добавить свою песню. Выделите фрагмент на волне либо нажмите **Весь трек**. Кнопка ▶ примерит музыку к танцу. Кабаньезе сохраняет выбранный звук в сжатом виде и перемешивает включённые треки без повторов до конца подборки.
 
