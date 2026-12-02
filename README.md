@@ -11,7 +11,7 @@
 
 Кабаньезе на рабочем столе · 1 мин 29 с
 
-https://github.com/user-attachments/assets/cdedf8cc-efdd-48a7-8645-1bbcff1521f7
+https://github.com/user-attachments/assets/c2d1ef44-b453-4b29-b60a-062150d731c9
 
 ## Откуда взялся сеньор
 
