@@ -9,9 +9,16 @@
 
 ## Демо
 
-Кабаньезе на рабочем столе · 1 мин 29 с
+Кабаньезе на рабочем столе · 1 мин 37 с. В конце — выбор кадра и готовая видеооткрытка.
 
-https://github.com/user-attachments/assets/7f9295b3-4f6d-43e2-bbc4-0cf4fda1d431
+https://github.com/user-attachments/assets/ff972e28-b387-4b9b-8bd9-01e8a392d982
+
+<details>
+<summary>Снимок из приложения</summary>
+
+<img src="media/postcard.png" width="250" alt="Кабаньезе в новогоднем колпаке со снежинкой из Малярной остановился посреди танца">
+
+</details>
 
 ## Откуда взялся сеньор
 
