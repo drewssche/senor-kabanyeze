@@ -1,11 +1,31 @@
 # Сеньор Кабаньезе
 
+<table>
+<tr>
+<td align="center" width="150"><img src="media/cover.webp" width="136" alt="Сеньор в шляпе с пером"></td>
+<td>
+<strong>На рабочем столе</strong><br>
+Тот самый свин из мема «Болоньезе для Кабаньезе».<br><br>
 <a href="https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-macos.dmg"><img src="media/download-mac.svg" width="180" height="40" alt="Скачать для Mac"></a>
 <a href="https://github.com/drewssche/senor-kabanyeze/releases/latest/download/senor-kabanyeze-windows.exe"><img src="media/download-windows.svg" width="214" height="40" alt="Скачать для Windows"></a>
+<br><a href="#демо">Демо</a> · <a href="#установка">Установка</a> · <a href="#mac-first-launch">Mac пишет «Файл не был открыт»</a>
+</td>
+</tr>
+<tr>
+<td align="center" width="150"><a href="https://github.com/drewssche/kabanyeze-camera"><img src="media/camera-demo.webp" width="136" alt="В кадре сеньор кивает и машет копытцем"></a></td>
+<td>
+<strong>На созвоне · Кабаньезе в кадре</strong><br>
+Виртуальная камера повторяет вашу мимику и жесты. Голос ваш.<br><br>
+<a href="https://github.com/drewssche/kabanyeze-camera/releases/latest/download/kabanyeze-camera-mac.dmg"><img src="media/download-mac.svg" width="180" height="40" alt="Скачать камеру для Mac"></a>
+<a href="https://github.com/drewssche/kabanyeze-camera/releases/latest/download/kabanyeze-camera-windows.exe"><img src="media/download-windows.svg" width="214" height="40" alt="Скачать камеру для Windows"></a>
+<br><a href="https://github.com/drewssche/kabanyeze-camera#первый-запуск">Как настроить камеру</a> · Mac M1 и новее, macOS 15.5+ · Windows 10/11 x64
+</td>
+</tr>
+</table>
 
-Тот самый свин из мема «Болоньезе для Кабаньезе» — теперь на вашем рабочем столе.
+Приложения устанавливаются отдельно. Можно выбрать любое или пользоваться обоими.
 
-[Посмотреть демо](#демо) · [История мема](#откуда-взялся-сеньор) · [Установка](#установка) · [Mac пишет «Файл не был открыт»](#mac-first-launch)
+[История мема](#откуда-взялся-сеньор) · [Установка с ИИ-помощником](INSTALL.md)
 
 ## Демо
 
@@ -31,6 +51,8 @@ https://github.com/user-attachments/assets/8311eebb-96ff-4017-9017-b7aeae2eba8f
 <a id="установить-через-битрикс24-коворккод"></a>
 
 ## Установка
+
+Здесь описана установка настольного Кабаньезе. [Инструкция для виртуальной камеры](https://github.com/drewssche/kabanyeze-camera#первый-запуск)
 
 Скопируйте запрос в настольный Коворк/Код или в другой ИИ-помощник с доступом к вашему компьютеру.
 
