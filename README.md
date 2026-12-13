@@ -25,7 +25,7 @@
 
 Приложения устанавливаются отдельно. Можно выбрать любое или пользоваться обоими.
 
-[История мема](#откуда-взялся-сеньор) · [Установка с ИИ-помощником](INSTALL.md)
+[Стикеры](#стикеры) · [История мема](#откуда-взялся-сеньор) · [Установка с ИИ-помощником](INSTALL.md)
 
 ## Демо
 
@@ -39,6 +39,17 @@ https://github.com/user-attachments/assets/8311eebb-96ff-4017-9017-b7aeae2eba8f
 <img src="media/postcard.png" width="250" alt="Кабаньезе в новогоднем колпаке со снежинкой из Малярной остановился посреди танца">
 
 </details>
+
+## Стикеры
+
+<a href="https://t.me/addstickers/SenorKabanyeze">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/stickers-still.webp">
+    <img src="media/stickers.webp" width="576" alt="Стикеры Кабаньезе в Telegram. Сеньор гребёт в лодке, снимает шляпу и пробует спагетти.">
+  </picture>
+</a>
+
+**[Добавить 9 стикеров в Telegram ↗](https://t.me/addstickers/SenorKabanyeze)**
 
 ## Откуда взялся сеньор
 
